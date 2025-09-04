@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Hate Melder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+    #message {
+      font-size: 20px;
+      margin: 20px;
+      color: red;
+      font-weight: bold;
+    }
+    #counters {
+      font-size: 18px;
+      margin-top: 20px;
+    }
+    button {
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: #ff4444;
+      color: white;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Hate Melder</h1>
+  <div id="message">Warte auf nächsten Hate...</div>
+  <button id="hateButton" disabled>Hate Melden</button>
+
+  <div id="counters">
+    ✅ Erfolgreich gemeldet: <span id="successCount">0</span><br>
+    ❌ Verpasst: <span id="failCount">0</span>
+  </div>
+
+  <script>
+    let successCount = 0;
+    let failCount = 0;
+    const messageEl = document.getElementById("message");
+    const buttonEl = document.getElementById("hateButton");
+    const successEl = document.getElementById("successCount");
+    const failEl = document.getElementById("failCount");
+    let timeoutHandle;
+
+    function beep() {
+      // Erzeugt einen kurzen Ton mit Web Audio API
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = ctx.createOscillator();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(1000, ctx.currentTime); // 1000 Hz
+      oscillator.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.3); // 0.3 Sekunden
+    }
+
+    function startHateCycle() {
+      // Wartezeit zufällig zwischen 5 und 20 Sekunden
+      const waitTime = Math.floor(Math.random() * (20000 - 5000 + 1)) + 5000;
+
+      setTimeout(() => {
+        messageEl.textContent = "⚠️ Hate melden!";
+        buttonEl.disabled = false;
+        beep();
+
+        // Nur 5 Sekunden Zeit
+        timeoutHandle = setTimeout(() => {
+          if (!buttonEl.disabled) { // falls nicht geklickt wurde
+            failCount++;
+            failEl.textContent = failCount;
+            messageEl.textContent = "❌ Zu spät!";
+            buttonEl.disabled = true;
+            setTimeout(() => {
+              messageEl.textContent = "Warte auf nächsten Hate...";
+              startHateCycle();
+            }, 1500);
+          }
+        }, 5000);
+
+      }, waitTime);
+    }
+
+    buttonEl.addEventListener("click", () => {
+      successCount++;
+      successEl.textContent = successCount;
+      messageEl.textContent = "✅ Hate gemeldet!";
+      buttonEl.disabled = true;
+
+      clearTimeout(timeoutHandle); // verhindert "Zu spät"-Meldung
+
+      setTimeout(() => {
+        messageEl.textContent = "Warte auf nächsten Hate...";
+        startHateCycle();
+      }, 1500);
+    });
+
+    // Start beim Laden
+    startHateCycle();
+  </script>
+
+</body>
+</html>
